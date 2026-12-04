@@ -1,29 +1,33 @@
 package me.roundaround.sprintindicator.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import me.roundaround.gradle.api.annotation.MixinEnv;
+import me.roundaround.sprintindicator.config.SprintIndicatorConfig;
+import me.roundaround.sprintindicator.roundalib.config.value.Position;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Arm;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
+@MixinEnv(MixinEnv.CLIENT)
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
+  @Unique
+  private static final float ARMED_ALPHA = 0.7f;
+
   @Final
   @Shadow
   private MinecraftClient client;
@@ -35,89 +39,78 @@ public abstract class InGameHudMixin {
 
   @Inject(method = "renderHotbar", at = @At(value = "TAIL"))
   private void afterRenderHotbar(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-    PlayerEntity basePlayer = getCameraPlayer();
-    if (!(basePlayer instanceof ClientPlayerEntity player)) {
+    if (!(this.getCameraPlayer() instanceof ClientPlayerEntity player)) {
       return;
     }
 
-    if (!player.isSprinting()) {
+    SprintIndicatorConfig config = SprintIndicatorConfig.INSTANCE;
+    boolean sprinting = config.sprintEnabled.getValue() && player.isSprinting();
+    boolean armed = !sprinting && config.sprintEnabled.getValue() && config.sprintShowWhenActive.getValue() &&
+                    this.client.options.sprintKey.isPressed();
+    boolean crouching = config.crouchEnabled.getValue() && player.isInSneakingPose();
+    if (!sprinting && !armed && !crouching) {
       return;
     }
 
     Arm arm = player.getMainArm().getOpposite();
-
     int scaledWidth = context.getScaledWindowWidth();
     int scaledHeight = context.getScaledWindowHeight();
-    int x = arm == Arm.LEFT ? (scaledWidth + 182) / 2 + 6 : (scaledWidth - 182) / 2 - 18 - 6;
-    int y = scaledHeight - 20;
-
-    StatusEffectSpriteManager statusEffectSpriteManager = this.client.getStatusEffectSpriteManager();
-    Sprite sprite = statusEffectSpriteManager.getSprite(StatusEffects.SPEED);
-    context.setShaderColor(1f, 1f, 1f, 1f);
-    context.drawSprite(x, y, 0, 18, 18, sprite);
+    Position offset = config.offset.getValue();
+    int x = (arm == Arm.LEFT ? (scaledWidth + 182) / 2 + 6 : (scaledWidth - 182) / 2 - 18 - 6) + offset.x();
+    int y = scaledHeight - 20 + offset.y();
+    Sprite sprite = this.client.getStatusEffectSpriteManager()
+        .getSprite(crouching ? StatusEffects.SLOWNESS : StatusEffects.SPEED);
+    float alpha = crouching || sprinting ? 1f : ARMED_ALPHA;
+    context.drawSprite(x, y, 0, 18, 18, sprite, 1f, 1f, 1f, alpha);
   }
 
-  @ModifyArgs(
-    method = "renderHotbar",
-    at = @At(
+  @ModifyArg(
+      method = "renderHotbar", at = @At(
       value = "INVOKE",
-      target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lnet/minecraft/util/Identifier;IIII)V",
-      ordinal = 0
-    ),
-    slice = @Slice(
+      target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lnet/minecraft/util/Identifier;IIII)V"
+  ), index = 1, slice = @Slice(
       from = @At(
-        value = "INVOKE",
-        target = "Lnet/minecraft/client/option/GameOptions;getAttackIndicator()Lnet/minecraft/client/option/SimpleOption;"
-      ),
-      to = @At(
-        value = "TAIL"
-      )
-    )
+          value = "INVOKE",
+          target = "Lnet/minecraft/client/option/GameOptions;getAttackIndicator()" +
+                   "Lnet/minecraft/client/option/SimpleOption;"
+      ), to = @At(
+      value = "TAIL"
   )
-  private void modifyArgsToFirstDrawTexture(Args args) {
-    PlayerEntity player = getCameraPlayer();
-    if (player == null) {
-      return;
-    }
-
-    Arm arm = player.getMainArm().getOpposite();
-
-    if (arm == Arm.LEFT) {
-      args.set(1, (int) args.get(1) + 24);
-    } else {
-      args.set(1, (int) args.get(1) - 24);
-    }
+  )
+  )
+  private int modifyAttackIndicatorBackgroundX(int original) {
+    return this.adjustAttackIndicatorX(original);
   }
 
-  @ModifyArgs(
-    method = "renderHotbar",
-    at = @At(
+  @ModifyArg(
+      method = "renderHotbar", at = @At(
       value = "INVOKE",
-      target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lnet/minecraft/util/Identifier;IIIIIIII)V",
-      ordinal = 0
-    ),
-    slice = @Slice(
+      target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lnet/minecraft/util/Identifier;IIIIIIII)V"
+  ), index = 5, slice = @Slice(
       from = @At(
-        value = "INVOKE",
-        target = "Lnet/minecraft/client/option/GameOptions;getAttackIndicator()Lnet/minecraft/client/option/SimpleOption;"
-      ),
-      to = @At(
-        value = "TAIL"
-      )
-    )
+          value = "INVOKE",
+          target = "Lnet/minecraft/client/option/GameOptions;getAttackIndicator()" +
+                   "Lnet/minecraft/client/option/SimpleOption;"
+      ), to = @At(
+      value = "TAIL"
   )
-  private void modifyArgsToSecondDrawTexture(Args args) {
-    PlayerEntity player = getCameraPlayer();
+  )
+  )
+  private int modifyAttackIndicatorForegroundX(int original) {
+    return this.adjustAttackIndicatorX(original);
+  }
+
+  @Unique
+  private int adjustAttackIndicatorX(int original) {
+    SprintIndicatorConfig config = SprintIndicatorConfig.INSTANCE;
+    if (!config.adjustAttackIndicator.getValue() ||
+        !(config.sprintEnabled.getValue() || config.crouchEnabled.getValue())) {
+      return original;
+    }
+    PlayerEntity player = this.getCameraPlayer();
     if (player == null) {
-      return;
+      return original;
     }
-
-    Arm arm = player.getMainArm().getOpposite();
-
-    if (arm == Arm.LEFT) {
-      args.set(5, (int) args.get(5) + 24);
-    } else {
-      args.set(5, (int) args.get(5) - 24);
-    }
+    return original + (player.getMainArm().getOpposite() == Arm.LEFT ? 24 : -24);
   }
 }
