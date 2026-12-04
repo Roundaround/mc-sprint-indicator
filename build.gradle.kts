@@ -1,3 +1,13 @@
+import me.roundaround.gradle.extension.library.LibModule
+
 plugins {
-  id("roundalib") version "0.7.0-SNAPSHOT"
+  id("roundalib-gradle") version "1.2.0"
+}
+
+roundalib {
+  library {
+    local = true
+    version = "3.0.0"
+    modules.addAll(LibModule.CORE, LibModule.GUI, LibModule.CONFIG, LibModule.CONFIG_GUI)
+  }
 }
