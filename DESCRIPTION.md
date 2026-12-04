@@ -12,7 +12,8 @@ everything fits together!
 <summary><b>Configuration — <code>sprintindicator.toml</code></b></summary>
 
 Open the settings from ModMenu (Fabric) or the **Config** button on the mods list (NeoForge / Forge). The configuration
-file is also directly editable from the `sprintindicator.toml` file in your config folder.
+file is also directly editable from the `sprintindicator.toml` file in your config folder. Versions prior to Minecraft
+1.20.5 require Cloth Config for the in-game config editor.
 
 `sprintEnabled`: `true|false` - Whether to show an icon when sprinting.
 
@@ -21,14 +22,14 @@ toggled on but you aren't sprinting.
 
 `crouchEnabled`: `true|false` - Whether to show an icon when crouching.
 
-`offset`: `x,y` - An x,y pixel offset for rendering the icons.
+`offset`: `[x, y]` - An x,y pixel offset for rendering the icons.
 
 `adjustAttackIndicator`: `true|false` - Whether to shift the attack indicator to put the sprint/crouch icons closer to
 the hotbar.
 
-Made for the Minecraft streamer [Linkzzey](https://twitch.tv/linkzzey) over on Twitch!
-
 </details>
+
+Made for the Minecraft streamer [Linkzzey](https://twitch.tv/linkzzey) over on Twitch!
 
 ## Links
 
