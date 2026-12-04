@@ -1,0 +1,12 @@
+{
+  "sprintindicator.config.title": "Sprint Indicator — Settings",
+  "sprintindicator.sprintEnabled.label": "Show sprint indicator",
+  "sprintindicator.sprintShowWhenActive.label": "Show when sprint key is active",
+  "sprintindicator.sprintShowWhenActive.tooltip": "Also show the sprint icon, dimmed, while the sprint key is held or toggled on but you aren't sprinting.",
+  "sprintindicator.crouchEnabled.label": "Show crouch indicator",
+  "sprintindicator.offset.x.label": "Icon offset X",
+  "sprintindicator.offset.x.tooltip": "Pixels to move the icons right. Negative moves them left.",
+  "sprintindicator.offset.y.label": "Icon offset Y",
+  "sprintindicator.offset.y.tooltip": "Pixels to move the icons down. Negative moves them up.",
+  "sprintindicator.adjustAttackIndicator.label": "Shift attack indicator"
+}
