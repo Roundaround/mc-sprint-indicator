@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "sprintindicator",
+  "id": "${modId}",
   "version": "${version}",
   "name": "Sprint Indicator",
   "description": "Simple UI element showing whether you're currently sprinting.",
@@ -8,19 +8,18 @@
     "Roundaround"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/roundaround-sprint-indicator",
-    "sources": "https://github.com/Roundaround/mc-fabric-sprint-indicator",
-    "issues": "https://github.com/Roundaround/mc-fabric-sprint-indicator/issues"
+    "homepage": "https://modrinth.com/mod/sprint-indicator",
+    "sources": "https://github.com/Roundaround/mc-sprint-indicator",
+    "issues": "https://github.com/Roundaround/mc-sprint-indicator/issues"
   },
   "license": "MIT",
-  "icon": "assets/sprintindicator/icon.png",
   "environment": "client",
-  "mixins": [
-    "sprintindicator.mixins.json"
-  ],
   "depends": {
-    "fabricloader": "*",
     "minecraft": "1.19.3",
     "java": ">=17"
+  },
+  "suggests": {
+    "cloth-config": "*",
+    "modmenu": "*"
   }
 }
