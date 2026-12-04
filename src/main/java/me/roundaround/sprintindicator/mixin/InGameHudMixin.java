@@ -1,5 +1,8 @@
 package me.roundaround.sprintindicator.mixin;
 
+import me.roundaround.gradle.api.annotation.MixinEnv;
+import me.roundaround.sprintindicator.config.SprintIndicatorConfig;
+import me.roundaround.sprintindicator.roundalib.config.value.Position;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
@@ -18,8 +21,12 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@MixinEnv(MixinEnv.CLIENT)
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
+  @Unique
+  private static final float ARMED_ALPHA = 0.7f;
+
   @Shadow
   private PlayerEntity getCameraPlayer() {
     return null;
@@ -27,24 +34,28 @@ public abstract class InGameHudMixin {
 
   @Inject(method = "renderHotbar", at = @At(value = "TAIL"))
   private void afterRenderHotbar(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-    PlayerEntity basePlayer = this.getCameraPlayer();
-    if (!(basePlayer instanceof ClientPlayerEntity player)) {
+    if (!(this.getCameraPlayer() instanceof ClientPlayerEntity player)) {
       return;
     }
 
-    if (!player.isSprinting()) {
+    SprintIndicatorConfig config = SprintIndicatorConfig.INSTANCE;
+    boolean sprinting = config.sprintEnabled.getValue() && player.isSprinting();
+    boolean armed = !sprinting && config.sprintEnabled.getValue() && config.sprintShowWhenActive.getValue() &&
+                    player.input.playerInput.sprint();
+    boolean crouching = config.crouchEnabled.getValue() && player.isInSneakingPose();
+    if (!sprinting && !armed && !crouching) {
       return;
     }
 
     Arm arm = player.getMainArm().getOpposite();
-
     int scaledWidth = context.getScaledWindowWidth();
     int scaledHeight = context.getScaledWindowHeight();
-    int x = arm == Arm.LEFT ? (scaledWidth + 182) / 2 + 6 : (scaledWidth - 182) / 2 - 18 - 6;
-    int y = scaledHeight - 20;
-
-    Identifier texture = InGameHud.getEffectTexture(StatusEffects.SPEED);
-    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 18, 18);
+    Position offset = config.offset.getValue();
+    int x = (arm == Arm.LEFT ? (scaledWidth + 182) / 2 + 6 : (scaledWidth - 182) / 2 - 18 - 6) + offset.x();
+    int y = scaledHeight - 20 + offset.y();
+    Identifier texture = InGameHud.getEffectTexture(crouching ? StatusEffects.SLOWNESS : StatusEffects.SPEED);
+    float alpha = crouching || sprinting ? 1f : ARMED_ALPHA;
+    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 18, 18, alpha);
   }
 
   @ModifyArg(
@@ -87,11 +98,15 @@ public abstract class InGameHudMixin {
 
   @Unique
   private int adjustAttackIndicatorX(int original) {
+    SprintIndicatorConfig config = SprintIndicatorConfig.INSTANCE;
+    if (!config.adjustAttackIndicator.getValue() ||
+        !(config.sprintEnabled.getValue() || config.crouchEnabled.getValue())) {
+      return original;
+    }
     PlayerEntity player = this.getCameraPlayer();
     if (player == null) {
       return original;
     }
-    Arm arm = player.getMainArm().getOpposite();
-    return original + (arm == Arm.LEFT ? 24 : -24);
+    return original + (player.getMainArm().getOpposite() == Arm.LEFT ? 24 : -24);
   }
 }

@@ -9,9 +9,15 @@
   ],
   "contact": {
     "homepage": "https://modrinth.com/mod/sprint-indicator",
-    "sources": "https://github.com/Roundaround/mc-fabric-sprint-indicator",
-    "issues": "https://github.com/Roundaround/mc-fabric-sprint-indicator/issues"
+    "sources": "https://github.com/Roundaround/mc-sprint-indicator",
+    "issues": "https://github.com/Roundaround/mc-sprint-indicator/issues"
   },
   "license": "MIT",
-  "environment": "client"
+  "environment": "client",
+  "depends": {
+    "minecraft": ">=1.21.6 <=1.21.8"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
 }
