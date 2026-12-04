@@ -1,9 +1,14 @@
 {
   "sprintindicator.config.title": "Sprint Indicator — Settings",
   "sprintindicator.sprintEnabled.label": "Show sprint indicator",
+  "sprintindicator.sprintEnabled.tooltip": "Show an icon next to the hotbar while you're sprinting.",
   "sprintindicator.sprintShowWhenActive.label": "Show when sprint key is active",
+  "sprintindicator.sprintShowWhenActive.tooltip": "Also show the sprint icon, dimmed, while the sprint key is held or toggled on but you aren't sprinting.",
   "sprintindicator.crouchEnabled.label": "Show crouch indicator",
+  "sprintindicator.crouchEnabled.tooltip": "Show an icon next to the hotbar while you're crouching.",
   "sprintindicator.offset.label": "Icon offset",
+  "sprintindicator.offset.tooltip": "Move the icons away from their usual spot beside the hotbar.",
   "sprintindicator.offset.title": "Icon offset",
-  "sprintindicator.adjustAttackIndicator.label": "Shift attack indicator"
+  "sprintindicator.adjustAttackIndicator.label": "Shift attack indicator",
+  "sprintindicator.adjustAttackIndicator.tooltip": "When the attack indicator is set to Hotbar, move it outward so the icons sit right beside the hotbar."
 }
