@@ -22,6 +22,7 @@ public final class SprintIndicatorClothScreen {
 
     general.addEntry(entries.startBooleanToggle(text("sprintindicator.sprintEnabled.label"), config.sprintEnabled)
         .setDefaultValue(true)
+        .setTooltip(text("sprintindicator.sprintEnabled.tooltip"))
         .setSaveConsumer((value) -> config.sprintEnabled = value)
         .build());
     general.addEntry(entries.startBooleanToggle(
@@ -34,6 +35,7 @@ public final class SprintIndicatorClothScreen {
         .build());
     general.addEntry(entries.startBooleanToggle(text("sprintindicator.crouchEnabled.label"), config.crouchEnabled)
         .setDefaultValue(true)
+        .setTooltip(text("sprintindicator.crouchEnabled.tooltip"))
         .setSaveConsumer((value) -> config.crouchEnabled = value)
         .build());
     general.addEntry(entries.startIntField(text("sprintindicator.offset.x.label"), config.offsetX)
@@ -51,6 +53,7 @@ public final class SprintIndicatorClothScreen {
             config.adjustAttackIndicator
         )
         .setDefaultValue(true)
+        .setTooltip(text("sprintindicator.adjustAttackIndicator.tooltip"))
         .setSaveConsumer((value) -> config.adjustAttackIndicator = value)
         .build());
 
