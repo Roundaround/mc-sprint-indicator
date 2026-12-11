@@ -3,11 +3,10 @@ package me.roundaround.sprintindicator.mixin;
 import me.roundaround.allay.api.MixinEnv;
 import me.roundaround.sprintindicator.config.SprintIndicatorConfig;
 import me.roundaround.trove.config.value.Position;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.HumanoidArm;
@@ -33,7 +32,7 @@ public abstract class HudMixin {
   }
 
   @Inject(method = "extractItemHotbar", at = @At(value = "TAIL"))
-  private void afterRenderHotbar(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+  private void afterRenderHotbar(GuiGraphicsExtractor context, CallbackInfo ci) {
     Player basePlayer = this.getCameraPlayer();
     if (!(basePlayer instanceof LocalPlayer player)) {
       return;
@@ -57,14 +56,14 @@ public abstract class HudMixin {
     int y = scaledHeight - 20 + offset.y();
     Identifier texture = Hud.getMobEffectSprite(crouching ? MobEffects.SLOWNESS : MobEffects.SPEED);
     float alpha = crouching || sprinting ? 1f : ARMED_ALPHA;
-    context.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x, y, 18, 18, alpha);
+    context.blitSprite(GuiPipeline.TEXTURED, texture, x, y, 18, 18, alpha);
   }
 
   @ModifyArg(
       method = "extractItemHotbar", at = @At(
       value = "INVOKE",
       target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite" +
-               "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
+               "(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
   ), index = 2, slice = @Slice(
       from = @At(
           value = "INVOKE",
@@ -82,7 +81,7 @@ public abstract class HudMixin {
       method = "extractItemHotbar", at = @At(
       value = "INVOKE",
       target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite" +
-               "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V"
+               "(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V"
   ), index = 6, slice = @Slice(
       from = @At(
           value = "INVOKE",

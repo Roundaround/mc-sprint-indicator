@@ -10,9 +10,9 @@ import me.roundaround.trove.client.gui.widget.drawable.LabelWidget;
 import me.roundaround.trove.config.option.PositionConfigOption;
 import me.roundaround.trove.config.value.Position;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -47,19 +47,19 @@ public final class SprintIndicatorOffsetScreen extends PositionEditScreen {
   }
 
   @Override
-  public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-    super.extractBackground(graphics, mouseX, mouseY, delta);
+  public void extractBackground(GuiGraphicsExtractor graphics) {
+    super.extractBackground(graphics);
 
     int center = this.width / 2;
     int hotbarLeft = center - HOTBAR_WIDTH / 2;
     int hotbarTop = this.height - 22;
 
-    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SPRITE, hotbarLeft, hotbarTop, HOTBAR_WIDTH, 22);
+    graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR_SPRITE, hotbarLeft, hotbarTop, HOTBAR_WIDTH, 22);
 
     LocalPlayer player = this.minecraft.player;
     int selectedSlot = player != null ? player.getInventory().getSelectedSlot() : 0;
     graphics.blitSprite(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         HOTBAR_SELECTION_SPRITE,
         hotbarLeft - 1 + selectedSlot * 20,
         hotbarTop - 1,
@@ -83,11 +83,11 @@ public final class SprintIndicatorOffsetScreen extends PositionEditScreen {
   }
 
   @Override
-  public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-    super.extractRenderState(graphics, mouseX, mouseY, delta);
+  public void extractRenderState(GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
 
     graphics.blitSprite(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         this.previewSprite(),
         this.indicatorX(),
         this.indicatorY(),
